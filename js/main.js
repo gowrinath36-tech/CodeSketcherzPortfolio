@@ -1311,43 +1311,63 @@
     const els = {
       name: document.getElementById('contactName'),
       email: document.getElementById('contactEmail'),
+      cc: document.getElementById('contactCountryCode'),
+      phone: document.getElementById('contactPhone'),
+      phoneBox: document.getElementById('phoneSplitBox'),
       project: document.getElementById('contactProject'),
-      other: document.getElementById('contactProjectOther'),
-      otherWrap: document.getElementById('contactProjectOtherWrap'),
       message: document.getElementById('contactMessage')
     };
     const errorEls = {
       name: document.getElementById('contactNameError'),
       email: document.getElementById('contactEmailError'),
+      phone: document.getElementById('contactPhoneError'),
       project: document.getElementById('contactProjectError'),
-      other: document.getElementById('contactProjectOtherError'),
       message: document.getElementById('contactMessageError')
     };
     const formNote = document.getElementById('formNote');
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const touched = {};
 
-    // ---------- Project type: "Other" reveals a required text input ----------
-    function isOtherSelected() {
-      return els.project.value === 'Other';
-    }
-
-    function syncOtherField() {
-      const other = isOtherSelected();
-      els.otherWrap.hidden = !other;
-      els.other.required = other;
-      if (!other) {
-        els.other.value = '';
-        touched.other = false;
-        clearError('other');
-      }
-    }
-
     els.project.addEventListener('change', () => {
-      syncOtherField();
       touched.project = true;
       validateField('project');
     });
+
+    const COUNTRY_PHONE_RULES = {
+      '91':  { name: 'India',       min: 10, max: 10, placeholder: '98765 43210' },
+      '1':   { name: 'US / Canada', min: 10, max: 10, placeholder: '415 555 0199' },
+      '44':  { name: 'UK',          min: 10, max: 10, placeholder: '7700 900077' },
+      '971': { name: 'UAE',         min: 9,  max: 9,  placeholder: '50 123 4567' },
+      '65':  { name: 'Singapore',   min: 8,  max: 8,  placeholder: '8123 4567' },
+      '61':  { name: 'Australia',   min: 9,  max: 9,  placeholder: '412 345 678' },
+      '49':  { name: 'Germany',     min: 10, max: 11, placeholder: '1512 3456789' }
+    };
+    const DEFAULT_PHONE_RULE = { name: 'international', min: 7, max: 15, placeholder: 'Enter phone number' };
+
+    function getPhoneRule() {
+      const ccDigits = els.cc ? els.cc.value.replace(/\D/g, '') : '91';
+      return COUNTRY_PHONE_RULES[ccDigits] || DEFAULT_PHONE_RULE;
+    }
+
+    function applyPhoneRule() {
+      if (!els.phone) return;
+      const rule = getPhoneRule();
+      els.phone.maxLength = rule.max;
+      els.phone.placeholder = rule.placeholder;
+      const digits = els.phone.value.replace(/\D/g, '');
+      if (digits.length > rule.max) {
+        els.phone.value = digits.slice(0, rule.max);
+      }
+    }
+
+    if (els.cc) {
+      els.cc.addEventListener('input', () => {
+        const digits = els.cc.value.replace(/\D/g, '').slice(0, 4);
+        els.cc.value = '+' + digits;
+        applyPhoneRule();
+        if (touched.phone) validateField('phone');
+      });
+    }
 
     // ---------- Validation ----------
     function messageFor(key) {
@@ -1358,10 +1378,22 @@
         case 'email':
           if (!value) return 'Please enter your email address.';
           return emailPattern.test(value) ? '' : 'Please enter a valid email address, like name@example.com.';
+        case 'phone': {
+          if (!value) return '';
+          const ccDigits = els.cc ? els.cc.value.replace(/\D/g, '') : '91';
+          if (!ccDigits) return 'Please enter a valid country code (e.g., +91).';
+          const numDigits = value.replace(/\D/g, '');
+          const rule = getPhoneRule();
+          if (rule.min === rule.max && numDigits.length !== rule.min) {
+            return 'Please enter a valid ' + rule.min + '-digit ' + rule.name + ' number.';
+          }
+          if (numDigits.length < rule.min || numDigits.length > rule.max) {
+            return 'Please enter ' + rule.min + ' to ' + rule.max + ' digits for this country code.';
+          }
+          return '';
+        }
         case 'project':
           return value ? '' : 'Please select a project type.';
-        case 'other':
-          return isOtherSelected() && !value ? 'Please specify your project type.' : '';
         case 'message':
           return value ? '' : 'Please tell us a little about your idea.';
         default:
@@ -1372,6 +1404,7 @@
     function showError(key, text) {
       const el = errorEls[key];
       els[key].classList.add('is-invalid');
+      if (key === 'phone' && els.phoneBox) els.phoneBox.classList.add('is-invalid');
       els[key].setAttribute('aria-invalid', 'true');
       el.textContent = text;
       el.hidden = false;
@@ -1380,6 +1413,7 @@
     function clearError(key) {
       const el = errorEls[key];
       els[key].classList.remove('is-invalid');
+      if (key === 'phone' && els.phoneBox) els.phoneBox.classList.remove('is-invalid');
       els[key].removeAttribute('aria-invalid');
       el.textContent = '';
       el.hidden = true;
@@ -1391,7 +1425,7 @@
       return !text;
     }
 
-    ['name', 'email', 'other', 'message'].forEach(key => {
+    ['name', 'email', 'phone', 'message'].forEach(key => {
       // Errors appear only after the visitor has left the field (or submitted)...
       els[key].addEventListener('blur', () => {
         touched[key] = true;
@@ -1399,6 +1433,11 @@
       });
       // ...and then update live while they fix it.
       els[key].addEventListener('input', () => {
+        if (key === 'phone') {
+          const rule = getPhoneRule();
+          const digits = els.phone.value.replace(/\D/g, '').slice(0, rule.max);
+          if (els.phone.value !== digits) els.phone.value = digits;
+        }
         if (touched[key]) validateField(key);
       });
     });
@@ -1410,11 +1449,9 @@
         '',
         '*Name:* ' + els.name.value.trim(),
         '*Email:* ' + els.email.value.trim(),
+        ...(els.phone && els.phone.value.trim() ? ['*Phone / WhatsApp:* ' + ((els.cc ? els.cc.value.trim() : '') || '+91') + ' ' + els.phone.value.trim()] : []),
         '*Project Type:* ' + els.project.value
       ];
-      if (isOtherSelected()) {
-        lines.push('*Custom Project Type:* ' + els.other.value.trim());
-      }
       const activePromptChip = contactForm.querySelector('.prompt-chip.is-selected');
       if (activePromptChip) {
         lines.push('*Starting Point:* ' + activePromptChip.textContent.trim());
@@ -1443,7 +1480,7 @@
     contactForm.addEventListener('submit', event => {
       event.preventDefault();
 
-      const keys = ['name', 'email', 'project', 'other', 'message'];
+      const keys = ['name', 'email', 'project', 'phone', 'message'];
       keys.forEach(key => { touched[key] = true; });
       const invalid = keys.filter(key => !validateField(key));
 
@@ -1463,6 +1500,41 @@
         setNote('Your browser blocked the new tab.', url);
       }
     });
+
+    const sendViaEmailBtn = document.getElementById('sendViaEmailBtn');
+    if (sendViaEmailBtn) {
+      sendViaEmailBtn.addEventListener('click', () => {
+        const keys = ['name', 'email', 'project', 'phone', 'message'];
+        keys.forEach(key => { touched[key] = true; });
+        const invalid = keys.filter(key => !validateField(key));
+
+        if (invalid.length) {
+          setNote('Please fix the highlighted fields and try again.');
+          try { els[invalid[0]].focus(); } catch (e) { /* no-op */ }
+          return;
+        }
+
+        const projectType = els.project.value;
+        const subject = 'Project Enquiry: ' + projectType + ' - ' + els.name.value.trim();
+        const emailLines = [
+          'Hello Code Sketcherz, I would like to discuss a project.',
+          '',
+          'Name: ' + els.name.value.trim(),
+          'Email: ' + els.email.value.trim(),
+          ...(els.phone && els.phone.value.trim() ? ['Phone / WhatsApp: ' + ((els.cc ? els.cc.value.trim() : '') || '+91') + ' ' + els.phone.value.trim()] : []),
+          'Project Type: ' + projectType
+        ];
+        const activePromptChip = contactForm.querySelector('.prompt-chip.is-selected');
+        if (activePromptChip) {
+          emailLines.push('Starting Point: ' + activePromptChip.textContent.trim());
+        }
+        emailLines.push('', 'Project Details:', els.message.value.trim());
+
+        const mailtoUrl = 'mailto:codesketcherz26@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(emailLines.join('\n'));
+        window.location.href = mailtoUrl;
+        setNote('Your email app is opening with your message ready to send.');
+      });
+    }
 
     // Contact-card WhatsApp link: carry over the typed message when there is one.
     const whatsappLink = document.getElementById('contactWhatsappBtn');

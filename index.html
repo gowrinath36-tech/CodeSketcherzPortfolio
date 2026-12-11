@@ -1806,31 +1806,43 @@
 
                                 </div>
 
-                                <label>
-                                    PROJECT TYPE
+                                <div class="contact-input-row">
 
-                                    <select name="project" id="contactProject" required
-                                        aria-describedby="contactProjectError">
-                                        <option value="" disabled selected>Select a type</option>
-                                        <option value="Custom Websites">Custom Websites</option>
-                                        <option value="UI/UX Design">UI/UX Design</option>
-                                        <option value="Business Software">Business Software</option>
-                                        <option value="Brand & Visual Design">Brand &amp; Visual Design</option>
-                                        <option value="Digital Marketing">Digital Marketing</option>
-                                        <option value="Website Redesign & Care">Website Redesign &amp; Care</option>
-                                        <option value="Other">Other / General Enquiry</option>
-                                    </select>
-                                    <span class="field-error" id="contactProjectError" role="alert" hidden></span>
-                                </label>
+                                    <label>
+                                        PROJECT TYPE
 
-                                <label class="contact-other-field" id="contactProjectOtherWrap" hidden>
-                                    PLEASE SPECIFY YOUR PROJECT TYPE
+                                        <select name="project" id="contactProject" required
+                                            aria-describedby="contactProjectError">
+                                            <option value="" disabled selected>Select a type</option>
+                                            <option value="Custom Websites">Custom Websites</option>
+                                            <option value="UI/UX Design">UI/UX Design</option>
+                                            <option value="Business Software">Business Software</option>
+                                            <option value="Brand & Visual Design">Brand &amp; Visual Design</option>
+                                            <option value="Digital Marketing">Digital Marketing</option>
+                                            <option value="Website Redesign & Care">Website Redesign &amp; Care</option>
+                                            <option value="Other">Other / General Enquiry</option>
+                                        </select>
+                                        <span class="field-error" id="contactProjectError" role="alert" hidden></span>
+                                    </label>
 
-                                    <input name="projectOther" id="contactProjectOther" maxlength="80"
-                                        placeholder="Enter your project type"
-                                        aria-describedby="contactProjectOtherError">
-                                    <span class="field-error" id="contactProjectOtherError" role="alert" hidden></span>
-                                </label>
+                                    <label>
+                                        PHONE / WHATSAPP (OPTIONAL)
+
+                                        <div class="phone-split-box" id="phoneSplitBox">
+                                            <input type="tel" name="countryCode" id="contactCountryCode"
+                                                class="phone-cc-input" value="+91" maxlength="5"
+                                                inputmode="tel" aria-label="Country code" placeholder="+91">
+                                            <span class="phone-split-divider" aria-hidden="true">|</span>
+                                            <input type="tel" name="phone" id="contactPhone"
+                                                class="phone-num-input" maxlength="10"
+                                                autocomplete="tel-national" inputmode="tel"
+                                                placeholder="98765 43210" aria-describedby="contactPhoneError">
+                                        </div>
+                                        <span class="field-error" id="contactPhoneError" role="alert" hidden></span>
+                                    </label>
+
+                                </div>
+
 
                                 <label>
                                     TELL US ABOUT YOUR IDEA
@@ -1852,9 +1864,14 @@
                                     </div>
                                 </div>
 
-                                <button type="submit" class="contact-submit-btn">
-                                    SEND YOUR MESSAGE
-                                </button>
+                                <div class="contact-submit-row">
+                                    <button type="submit" class="contact-submit-btn">
+                                        SEND VIA WHATSAPP <span>↗</span>
+                                    </button>
+                                    <button type="button" class="contact-email-btn" id="sendViaEmailBtn">
+                                        SEND VIA EMAIL <span>↗</span>
+                                    </button>
+                                </div>
 
                                 <p class="form-helper-note" id="formNote" role="status" aria-live="polite">Submitting opens WhatsApp with your message pre-filled and ready to send.</p>
 

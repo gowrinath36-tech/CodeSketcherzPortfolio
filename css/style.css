@@ -935,10 +935,16 @@ h2 .period {
 }
 .hero-social-icon:hover { color: var(--text); background: color-mix(in srgb, var(--text) 8%, transparent); }
 
-@media (min-width: 961px) {
-  .panel.hero { overflow-y: hidden; }
-  .hero-inner.marketplace-hero { height: 100%; justify-content: space-between; }
-  .hero-grid { min-height: 0; flex: 1; }
+.panel.hero {
+  overflow-y: hidden;
+}
+.hero-inner.marketplace-hero {
+  height: 100%;
+  justify-content: space-between;
+}
+.hero-grid {
+  min-height: 0;
+  flex: 1;
 }
 
 /* ==========================================================================
@@ -1695,7 +1701,112 @@ h2 .period {
 #contactForm input:focus,
 #contactForm select:focus,
 #contactForm textarea:focus { outline: none; border-color: var(--accent-on-card); background: color-mix(in srgb, var(--card-text) 8%, transparent); }
-.contact-submit-btn { width: 100%; min-height: 60px; font-size: 0.9375rem; }
+
+.phone-split-box {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  border: 1px solid var(--card-line);
+  border-radius: var(--radius-s);
+  background: color-mix(in srgb, var(--card-text) 5%, transparent);
+  transition: border-color var(--t-fast) ease, background-color var(--t-fast) ease;
+}
+
+.phone-split-box:focus-within {
+  border-color: var(--accent-on-card);
+  background: color-mix(in srgb, var(--card-text) 8%, transparent);
+}
+
+.phone-split-box.is-invalid {
+  border-color: #b3261e;
+}
+
+:root[data-theme="dark"] .phone-split-box.is-invalid {
+  border-color: #ff8f86;
+}
+
+#contactForm .phone-cc-input,
+#contactForm .phone-num-input {
+  min-height: 50px;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#contactForm .phone-cc-input {
+  width: 62px;
+  flex: none;
+  padding: var(--s-3) 6px var(--s-3) var(--s-3);
+  text-align: center;
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--card-muted);
+}
+
+.phone-split-box:focus-within .phone-cc-input,
+#contactForm .phone-cc-input:focus {
+  color: var(--card-text);
+}
+
+.phone-split-divider {
+  color: var(--card-line);
+  font-weight: 300;
+  user-select: none;
+  flex: none;
+}
+
+#contactForm .phone-num-input {
+  flex: 1;
+  min-width: 0;
+  padding: var(--s-3) var(--s-4) var(--s-3) 10px;
+}
+.contact-submit-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s-3);
+}
+
+.contact-submit-btn,
+.contact-email-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  width: 100%;
+  min-height: 54px;
+  padding: 0 var(--s-4);
+  border-radius: var(--radius-s);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color var(--t-fast) ease, border-color var(--t-fast) ease, transform var(--t-med) var(--ease), box-shadow var(--t-med) var(--ease);
+}
+
+.contact-email-btn {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--card-text);
+}
+
+.contact-email-btn:hover {
+  border-color: var(--accent-on-card);
+  color: var(--accent-on-card);
+  transform: translateY(-2px);
+}
+
+.contact-email-btn span {
+  display: inline-block;
+  transition: transform var(--t-med) var(--ease);
+}
+
+.contact-email-btn:hover span {
+  transform: translate(3px, -3px);
+}
 
 /* Inline validation: sits under its input, wraps on small screens, grows the card naturally */
 #contactForm label[hidden] { display: none; }
@@ -1769,13 +1880,35 @@ h2 .period {
 /* Bold, high-contrast section subheadings (NAVIGATE, CONNECT, FOLLOW US) */
 .footer-col-title,
 .footer-social-label {
-  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 2px;
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.9375rem;
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--footer-text);
+}
+
+.footer-col-title::before,
+.footer-social-label::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: var(--footer-accent);
+  flex-shrink: 0;
+}
+
+.footer-social-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-3);
+  margin-top: var(--s-2);
+  padding-top: var(--s-3);
+  border-top: 1px solid var(--footer-line);
 }
 
 .footer-link-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
@@ -1997,17 +2130,41 @@ h2 .period {
 
   /* Floating collage on tablet + mobile: small scattered cards in a band above
      and a band below the copy, with staggered heights, sizes and angles */
-  :root { --band: clamp(150px, 27vw, 220px); }
-  .hero-grid { padding-block: var(--band); min-height: 0; }
-  .marketplace-center { padding-block: var(--s-2); }
-  .marketplace-center { width: min(560px, 100%); }
-  .marketplace-center h1 { font-size: clamp(2.375rem, 9vw, 4rem); }
-  .card-web       { --l: 6%;   --t: 26px; --b: auto; --r: auto; --w: clamp(66px, 13vw, 104px);  --rot: -8deg; }
-  .card-ux        { --l: 44%;  --t: 0px;  --b: auto; --r: auto; --w: clamp(42px, 7.5vw, 68px);  --rot: 6deg; }
-  .card-software  { --r: 12%;  --t: 42px; --b: auto; --l: auto; --w: clamp(48px, 9vw, 76px);    --rot: 7deg; }
-  .card-brand     { --l: 12%;  --b: 20px; --t: auto; --r: auto; --w: clamp(62px, 12vw, 96px);   --rot: -5deg; }
-  .card-marketing { --l: 52%;  --b: 0px;  --t: auto; --r: auto; --w: clamp(40px, 7.5vw, 62px);  --rot: 8deg; }
-  .card-consulting{ --r: 6%;   --b: 30px; --t: auto; --l: auto; --w: clamp(62px, 12vw, 98px);   --rot: -7deg; }
+  :root { --band: clamp(104px, 15vh, 140px); }
+  .hero-grid {
+    width: 100%;
+    max-height: 650px;
+    margin-block: auto;
+    padding-block: var(--band);
+    min-height: 0;
+  }
+  .marketplace-center { padding-block: 0; width: min(560px, 100%); }
+  .marketplace-center h1 { font-size: clamp(2.125rem, 7.5vw, 3.5rem); }
+
+  /* Balanced alternating large + small card sizes hugging the center copy */
+  .card-web       { --l: 7%;   --t: 14px; --b: auto; --r: auto; --w: clamp(74px, 12vw, 96px);  --rot: -7deg; }
+  .card-ux        { --l: 45%;  --t: 4px;  --b: auto; --r: auto; --w: clamp(50px, 8vw, 66px);   --rot: 6deg; }
+  .card-software  { --r: 9%;   --t: 22px; --b: auto; --l: auto; --w: clamp(62px, 10vw, 80px);  --rot: 7deg; }
+  .card-brand     { --l: 10%;  --b: 14px; --t: auto; --r: auto; --w: clamp(70px, 11.5vw, 92px);--rot: -5deg; }
+  .card-marketing { --l: 48%;  --b: 4px;  --t: auto; --r: auto; --w: clamp(48px, 7.5vw, 62px); --rot: 7deg; }
+  .card-consulting{ --r: 7%;   --b: 20px; --t: auto; --l: auto; --w: clamp(66px, 11vw, 86px);  --rot: -6deg; }
+
+  .hero-footer {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 8px;
+    padding-top: 10px;
+  }
+  .marketplace-proof {
+    justify-content: center;
+    gap: 4px 12px;
+  }
+  .hero-social-grid {
+    justify-content: center;
+    margin-left: 0;
+  }
 
   .studio-grid-layout,
   .contact-wrapper { grid-template-columns: 1fr; }
@@ -2043,27 +2200,58 @@ h2 .period {
   .panel-bottom-block { gap: var(--s-6); padding-top: var(--s-6); padding-bottom: var(--s-7); }
   h2, .work-featured-title { font-size: clamp(2.375rem, 11.5vw, 3.25rem); }
 
-  .hero-inner.marketplace-hero { padding-top: calc(var(--header-h) + var(--s-2)); gap: var(--s-3); }
-  .marketplace-center { gap: var(--s-3); }
-  .marketplace-center h1 { font-size: clamp(2rem, 9.6vw, 2.75rem); max-width: 100%; line-height: 0.98; }
-  .hero-description { font-size: 0.875rem; line-height: 1.5; }
-  .hero-secondary-btn { min-height: 42px; padding: 0 var(--s-6); font-size: 0.75rem; }
-  :root { --band: 132px; }
+  .hero-inner.marketplace-hero {
+    padding-top: calc(var(--header-h) + 6px);
+    padding-bottom: 10px;
+    gap: 8px;
+  }
+  :root { --band: clamp(92px, 14vh, 116px); }
+  .hero-grid {
+    max-height: 560px;
+    margin-block: auto;
+    padding-block: var(--band);
+  }
+  .marketplace-center { padding-block: 0; gap: 8px; }
+  .hero-mantra { font-size: 0.65rem; letter-spacing: 0.16em; }
+  .marketplace-center h1 { font-size: clamp(1.85rem, 8.5vw, 2.4rem); max-width: 100%; line-height: 0.98; }
+  .hero-description { font-size: 0.8125rem; line-height: 1.45; max-width: 36ch; }
+  .hero-actions { gap: 8px; margin-top: 2px; }
+  .hero-secondary-btn { min-height: 38px; padding: 0 18px; font-size: 0.72rem; }
+  .cta-call-btn--hero { min-height: 38px; padding: 0 16px; font-size: 0.6875rem; }
+
+  /* Mobile staggered rhythm: 1 large anchor card, 1 small accent card, 1 medium card per band */
   .market-card { gap: 4px; }
-  .card-web       { --l: 4%;   --t: 12px; --w: clamp(54px, 18vw, 76px);  --rot: -8deg; }
-  .card-ux        { --l: 41%;  --t: 0px;  --w: clamp(38px, 11vw, 50px);  --rot: 6deg; }
-  .card-software  { --r: 9%;   --t: 30px; --w: clamp(42px, 13vw, 58px);  --rot: 7deg; }
-  .card-brand     { --l: 9%;   --b: 14px; --w: clamp(50px, 17vw, 70px);  --rot: -5deg; }
-  .card-marketing { --l: 49%;  --b: 0px;  --w: clamp(36px, 10.5vw, 48px); --rot: 8deg; }
-  .card-consulting{ --r: 5%;   --b: 22px; --w: clamp(54px, 18vw, 74px);  --rot: -7deg; }
-  .marketplace-center { padding-block: 0; gap: var(--s-2); }
-  .hero-mantra { font-size: 0.6875rem; letter-spacing: 0.16em; }
+  .card-web       { --l: 5%;   --t: 8px;  --w: clamp(62px, 16.5vw, 72px); --rot: -7deg; }
+  .card-ux        { --l: 43%;  --t: 2px;  --w: clamp(44px, 11.5vw, 52px); --rot: 6deg; }
+  .card-software  { --r: 6%;   --t: 14px; --w: clamp(54px, 14vw, 62px);   --rot: 7deg; }
+  .card-brand     { --l: 7%;   --b: 8px;  --w: clamp(60px, 16vw, 70px);   --rot: -5deg; }
+  .card-marketing { --l: 46%;  --b: 2px;  --w: clamp(44px, 11.5vw, 50px); --rot: 7deg; }
+  .card-consulting{ --r: 5%;   --b: 12px; --w: clamp(56px, 14.5vw, 64px); --rot: -6deg; }
   .market-caption { font-size: 0.5625rem; letter-spacing: 0.03em; max-width: 12ch; }
-  .market-art { border-radius: 9px; }
-  .hero-footer { flex-direction: column-reverse; align-items: flex-start; gap: var(--s-3); }
-  .marketplace-proof { gap: var(--s-2) var(--s-4); }
-  .marketplace-proof i { display: none; }
-  .hero-social-grid { margin-left: -12px; }
+  .market-art { border-radius: 10px; }
+
+  .hero-footer {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+    padding-top: 8px;
+  }
+  .marketplace-proof {
+    justify-content: center;
+    gap: 2px 10px;
+    font-size: 0.6875rem;
+  }
+  .marketplace-proof i { display: inline-block; height: 11px; }
+  .hero-social-grid {
+    justify-content: center;
+    gap: 2px;
+    margin-left: 0;
+  }
+  .hero-social-icon {
+    width: 36px;
+    height: 36px;
+  }
 
   .pillar-item { grid-template-columns: 40px minmax(0, 1fr); }
   .comparison-row { grid-template-columns: 1fr; }
@@ -2095,31 +2283,98 @@ h2 .period {
   .services-contact-btn { width: 100%; }
 
   .contact-input-row { grid-template-columns: 1fr; }
+  .contact-submit-row { grid-template-columns: 1fr; }
   .section-next-wrap { justify-content: stretch; }
   .cs-next-trigger { width: 100%; justify-content: center; }
 
-  /* Compact footer: everything stays, spacing + sizes shrink so it fits roughly one screen */
-  .section-footer { padding: var(--s-5) var(--gutter) var(--s-4); }
-  .footer-main-grid { grid-template-columns: 1fr; gap: var(--s-4); }
-  .footer-brand-col { grid-column: auto; }
-  .footer-col { gap: var(--s-2); }
-  .footer-cs-badge img { width: 34px; height: 34px; }
-  .footer-brand-title { font-size: 0.9375rem; }
+  /* Compact, balanced mobile footer with right-aligned Back to Top button */
+  .section-footer {
+    padding: var(--s-5) var(--gutter) var(--s-4);
+  }
+  .footer-main-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .footer-brand-col {
+    grid-column: auto;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--footer-line);
+  }
+  .footer-nav-col {
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--footer-line);
+  }
+  .footer-col {
+    gap: 8px;
+  }
+  .footer-cs-badge img {
+    width: 34px;
+    height: 34px;
+  }
+  .footer-brand-title {
+    font-size: 1rem;
+  }
   .footer-brand-sub,
   .footer-brand-copyright,
+  .footer-bottom-bar {
+    font-size: 0.625rem;
+    letter-spacing: 0.09em;
+  }
   .footer-col-title,
-  .footer-social-label,
-  .footer-bottom-bar { font-size: 0.625rem; letter-spacing: 0.1em; }
-  .footer-action-badge { padding: 4px 10px; font-size: 0.625rem; }
+  .footer-social-label {
+    font-size: 0.9375rem;
+    letter-spacing: 0.13em;
+  }
+  .footer-action-badge {
+    padding: 4px 10px;
+    font-size: 0.625rem;
+  }
   .footer-mission-text,
-  .footer-connect-desc { font-size: 0.8125rem; line-height: 1.45; }
-  .footer-link-list { flex-direction: row; flex-wrap: wrap; gap: 0 var(--s-4); }
-  .footer-nav-link { min-height: 32px; font-size: 0.8125rem; }
-  .footer-email-cta { font-size: 0.875rem; }
-  .footer-social-wrapper { gap: var(--s-1); }
-  .footer-social-icon { width: 36px; height: 36px; }
-  .footer-back-to-top { min-height: 32px; }
-  .footer-bottom-bar { margin-top: var(--s-3); padding-top: var(--s-3); }
+  .footer-connect-desc {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+  .footer-link-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px var(--s-4);
+  }
+  .footer-nav-link {
+    min-height: 30px;
+    font-size: 0.8125rem;
+  }
+  .footer-email-cta {
+    font-size: 0.875rem;
+  }
+  .footer-phone-cta {
+    font-size: 0.8125rem;
+  }
+  .footer-social-wrapper {
+    gap: 10px;
+    margin-top: 6px;
+    padding-top: 12px;
+  }
+  .footer-social-grid {
+    gap: 8px;
+  }
+  .footer-social-icon {
+    width: 36px;
+    height: 36px;
+  }
+  .footer-bottom-bar {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+  .footer-bottom-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .footer-back-to-top {
+    align-self: flex-end;
+    min-height: 34px;
+    padding: 0 16px;
+  }
 }
 
 /* ==========================================================================
